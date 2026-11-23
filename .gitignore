@@ -1,0 +1,11 @@
+# arquivos locais
+.claude/
+CLAUDE.md
+notas/
+docs/
+
+# build
+*.o
+*.hi
+Parser.hs
+Main
