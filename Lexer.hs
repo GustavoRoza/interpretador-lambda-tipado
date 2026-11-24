@@ -1,6 +1,6 @@
 module Lexer where 
 
-import Data.Char (isDigit, isSpace)
+import Data.Char (isAlpha, isAlphaNum, isDigit, isLower, isSpace)
 
 type Id = String
 
@@ -9,6 +9,18 @@ data Token = TokNum Int
            | TokMult
            | TokOpenPar
            | TokClosePar
+           | TokTrue
+           | TokFalse
+           | TokEq
+           | TokIf
+           | TokThen
+           | TokElse
+           | TokVar Id
+           | TokLam
+           | TokColon
+           | TokArrow
+           | TokTInt
+           | TokTBool
            deriving (Show, Eq)
 
 data Expr = Num Int 
@@ -33,10 +45,29 @@ lexer ('+':cs) = TokSum : lexer cs
 lexer ('*':cs) = TokMult : lexer cs
 lexer ('(':cs) = TokOpenPar : lexer cs
 lexer (')':cs) = TokClosePar : lexer cs
-lexer (c:cs) | isSpace c = lexer cs 
+lexer ('=':'=':cs) = TokEq : lexer cs
+lexer ('-':'>':cs) = TokArrow : lexer cs
+lexer ('\\':cs) = TokLam : lexer cs
+lexer (':':cs) = TokColon : lexer cs
+lexer (c:cs) | isSpace c = lexer cs
              | isDigit c = lexNum (c:cs)
+             | isAlpha c = lexWord (c:cs)
              | otherwise = error ("Erro lexico: caracter invalido '" ++ [c] ++ "'")
 
 lexNum :: String -> [Token]
-lexNum cs = case span isDigit cs of 
-              (numStr, rest) -> TokNum (read numStr) : lexer rest 
+lexNum cs = case span isDigit cs of
+              (numStr, rest) -> TokNum (read numStr) : lexer rest
+
+lexWord :: String -> [Token]
+lexWord cs = case span isWordChar cs of
+               ("true", rest)  -> TokTrue : lexer rest
+               ("false", rest) -> TokFalse : lexer rest
+               ("if", rest)    -> TokIf : lexer rest
+               ("then", rest)  -> TokThen : lexer rest
+               ("else", rest)  -> TokElse : lexer rest
+               ("Int", rest)   -> TokTInt : lexer rest
+               ("Bool", rest)  -> TokTBool : lexer rest
+               (word@(c:_), rest)
+                 | isLower c -> TokVar word : lexer rest
+                 | otherwise -> error ("Erro lexico: nome invalido '" ++ word ++ "'")
+  where isWordChar c = isAlphaNum c || c == '_'

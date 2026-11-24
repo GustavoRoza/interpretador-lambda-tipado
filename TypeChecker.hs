@@ -33,7 +33,12 @@ inferType ctx (Sum e1 e2) = do
     if t1 == TInt && t2 == TInt 
       then Right TInt 
       else Left "Erro: Soma exige dois inteiros"
--- Fazer para Mult
+inferType ctx (Mult e1 e2) = do
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2
+    if t1 == TInt && t2 == TInt
+      then Right TInt
+      else Left "Erro: Multiplicação exige dois inteiros"
 inferType ctx (Equal e1 e2) = do 
     t1 <- inferType ctx e1
     t2 <- inferType ctx e2 
