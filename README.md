@@ -1,6 +1,6 @@
 # Trabalho Final de Linguagens de Programação
 
-UFFS, 2026-2. Grupo: Gustavo, Cauan e Pedro.
+UFFS, 2026-2. Grupo: Gustavo da Fonseca Roza, Cauan Mulinari e Pedro Sciesleski.
 
 Interpretador do lambda cálculo simplesmente tipado desenvolvido em aula (Haskell, parser gerado com Happy), estendido com **tuplas**.
 
