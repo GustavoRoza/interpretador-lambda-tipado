@@ -1,31 +1,62 @@
 {
 module Parser where
-import Lexer 
+import Lexer
 }
 
 %name parser
 %tokentype { Token }
 %error { parseError }
 
-%token 
+%token
     num     { TokNum $$ }
+    var     { TokVar $$ }
+    true    { TokTrue }
+    false   { TokFalse }
     '+'     { TokSum }
     '*'     { TokMult }
+    '=='    { TokEq }
     '('     { TokOpenPar }
     ')'     { TokClosePar }
+    if      { TokIf }
+    then    { TokThen }
+    else    { TokElse }
+    lam     { TokLam }
+    ':'     { TokColon }
+    '->'    { TokArrow }
+    Int     { TokTInt }
+    Bool    { TokTBool }
 
+%right '->' else
+%nonassoc '=='
 %left '+'
 %left '*'
 
-%% 
+%%
 
-Exp : num               { Num $1 }
-    | Exp '+' Exp       { Sum $1 $3 }
-    | Exp '*' Exp       { Mult $1 $3 }
-    | '(' Exp ')'       { $2 }
+Exp : Exp '+' Exp                       { Sum $1 $3 }
+    | Exp '*' Exp                       { Mult $1 $3 }
+    | Exp '==' Exp                      { Equal $1 $3 }
+    | if Exp then Exp else Exp          { If $2 $4 $6 }
+    | lam var ':' AType '->' Exp        { Lam $2 $4 $6 }
+    | App                               { $1 }
 
-{ 
-parseError :: [Token] -> a 
+App : App Atom                          { App $1 $2 }
+    | Atom                              { $1 }
+
+Atom : num                              { Num $1 }
+     | true                             { Boolean True }
+     | false                            { Boolean False }
+     | var                              { Var $1 }
+     | '(' Exp ')'                      { $2 }
+
+Type : AType '->' Type                  { TFun $1 $3 }
+     | AType                            { $1 }
+
+AType : Int                             { TInt }
+      | Bool                            { TBool }
+      | '(' Type ')'                    { $2 }
+
+{
+parseError :: [Token] -> a
 parseError _ = error "Erro sintatico!"
 }
-
