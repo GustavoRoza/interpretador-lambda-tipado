@@ -25,9 +25,15 @@ import Lexer
     '->'    { TokArrow }
     Int     { TokTInt }
     Bool    { TokTBool }
+    '&&'    { TokAnd }
+    '||'    { TokOr }
+    not     { TokNot }
+    '<'     { TokLess }
 
 %right '->' else
-%nonassoc '=='
+%right '||'
+%right '&&'
+%nonassoc '==' '<'
 %left '+'
 %left '*'
 
@@ -36,11 +42,15 @@ import Lexer
 Exp : Exp '+' Exp                       { Sum $1 $3 }
     | Exp '*' Exp                       { Mult $1 $3 }
     | Exp '==' Exp                      { Equal $1 $3 }
+    | Exp '<' Exp                       { Less $1 $3 }
+    | Exp '&&' Exp                      { And $1 $3 }
+    | Exp '||' Exp                      { Or $1 $3 }
     | if Exp then Exp else Exp          { If $2 $4 $6 }
     | lam var ':' AType '->' Exp        { Lam $2 $4 $6 }
     | App                               { $1 }
 
 App : App Atom                          { App $1 $2 }
+    | not Atom                          { Not $2 }
     | Atom                              { $1 }
 
 Atom : num                              { Num $1 }

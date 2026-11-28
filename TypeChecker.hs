@@ -54,6 +54,29 @@ inferType ctx (If e1 e2 e3) = do
       else if tThen /= tElse 
              then Left "Erro: Ramos do 'if' devem ter o mesmo tipo"
              else Right tThen 
+inferType ctx (Less e1 e2) = do
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2
+    if t1 == TInt && t2 == TInt
+      then Right TBool
+      else Left "Erro: Menor que exige dois inteiros"
+inferType ctx (And e1 e2) = do
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2
+    if t1 == TBool && t2 == TBool
+      then Right TBool
+      else Left "Erro: E lógico exige dois booleanos"
+inferType ctx (Or e1 e2) = do
+    t1 <- inferType ctx e1
+    t2 <- inferType ctx e2
+    if t1 == TBool && t2 == TBool
+      then Right TBool
+      else Left "Erro: OU lógico exige dois booleanos"
+inferType ctx (Not e) = do
+    t <- inferType ctx e
+    if t == TBool
+      then Right TBool
+      else Left "Erro: Negação exige um booleano"
 
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 
