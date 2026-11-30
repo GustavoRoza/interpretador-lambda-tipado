@@ -17,6 +17,10 @@ inferType ctx (Lam x tArg body) = do
   let ctx' = (x, tArg) : ctx 
   tBody <- inferType ctx' body 
   return (TFun tArg tBody)
+inferType ctx (Let x e1 e2) = do
+  t1 <- inferType ctx e1
+  let ctx' = (x, t1) : ctx
+  inferType ctx' e2
 inferType ctx (App e1 e2) = do 
     tFun <- inferType ctx e1 
     tArg <- inferType ctx e2 

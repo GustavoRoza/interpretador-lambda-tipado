@@ -1,0 +1,3 @@
+let dobro = \x : Int -> x * 2 in
+let maior = \a : Int -> \b : Int -> if a < b then b else a in
+maior (dobro 3) (dobro 4)
