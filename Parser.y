@@ -29,8 +29,11 @@ import Lexer
     '||'    { TokOr }
     not     { TokNot }
     '<'     { TokLess }
+    let     { TokLet }
+    in      { TokIn }
+    '='     { TokAssign }
 
-%right '->' else
+%right '->' else in
 %right '||'
 %right '&&'
 %nonassoc '==' '<'
@@ -47,6 +50,7 @@ Exp : Exp '+' Exp                       { Sum $1 $3 }
     | Exp '||' Exp                      { Or $1 $3 }
     | if Exp then Exp else Exp          { If $2 $4 $6 }
     | lam var ':' AType '->' Exp        { Lam $2 $4 $6 }
+    | let var '=' Exp in Exp            { Let $2 $4 $6 }
     | App                               { $1 }
 
 App : App Atom                          { App $1 $2 }

@@ -25,6 +25,9 @@ data Token = TokNum Int
            | TokOr
            | TokNot
            | TokLess
+           | TokLet
+           | TokIn
+           | TokAssign
            deriving (Show, Eq)
 
 data Expr = Num Int 
@@ -40,6 +43,7 @@ data Expr = Num Int
           | Or Expr Expr
           | Not Expr
           | Less Expr Expr
+          | Let Id Expr Expr
           deriving (Show, Eq)
 
 data Ty = TInt 
@@ -54,6 +58,7 @@ lexer ('*':cs) = TokMult : lexer cs
 lexer ('(':cs) = TokOpenPar : lexer cs
 lexer (')':cs) = TokClosePar : lexer cs
 lexer ('=':'=':cs) = TokEq : lexer cs
+lexer ('=':cs) = TokAssign : lexer cs
 lexer ('&':'&':cs) = TokAnd : lexer cs
 lexer ('|':'|':cs) = TokOr : lexer cs
 lexer ('<':cs) = TokLess : lexer cs
@@ -79,6 +84,8 @@ lexWord cs = case span isWordChar cs of
                ("Int", rest)   -> TokTInt : lexer rest
                ("Bool", rest)  -> TokTBool : lexer rest
                ("not", rest)   -> TokNot : lexer rest
+               ("let", rest)   -> TokLet : lexer rest
+               ("in", rest)    -> TokIn : lexer rest
                (word@(c:_), rest)
                  | isLower c -> TokVar word : lexer rest
                  | otherwise -> error ("Erro lexico: nome invalido '" ++ word ++ "'")

@@ -1,0 +1,2 @@
+let twice = \f : (Int -> Int) -> \x : Int -> f (f x) in
+twice (\n : Int -> n + 3) 1

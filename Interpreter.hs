@@ -11,6 +11,9 @@ subst (App e1 e2) x v = App (subst e1 x v) (subst e2 x v)
 subst (Lam y t body) x v 
   | x == y = Lam y t body 
   | otherwise = Lam y t (subst body x v)
+subst (Let y e1 e2) x v
+  | x == y    = Let y (subst e1 x v) e2
+  | otherwise = Let y (subst e1 x v) (subst e2 x v)
 subst (Sum e1 e2) x v = Sum (subst e1 x v) (subst e2 x v)
 subst (Mult e1 e2) x v = Mult (subst e1 x v) (subst e2 x v)
 subst (Equal e1 e2) x v = Equal (subst e1 x v) (subst e2 x v)
@@ -57,6 +60,7 @@ eval (Not e) =
 eval (App e1 e2) =
     let (Lam x _ body) = eval e1
       in eval (subst body x e2)
+eval (Let x e1 e2) = eval (subst e2 x e1)
 
 step :: Expr -> Expr 
 step (Sum (Num n1) (Num n2)) = Num (n1 + n2)
@@ -108,6 +112,7 @@ step (Not e) =
      in Not e'
 step (App (Lam x t body) arg) = subst body x arg
 step (App e1 e2) = App (step e1) e2
+step (Let x e1 e2) = subst e2 x e1
 step e = e 
 
 execute :: Expr -> [Expr]
