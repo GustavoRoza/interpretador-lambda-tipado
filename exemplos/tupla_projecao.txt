@@ -1,0 +1,2 @@
+let p = (10, true) in
+if p.2 then p.1 * 2 else 0

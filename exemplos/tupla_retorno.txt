@@ -1,0 +1,2 @@
+let minmax = \a : Int -> \b : Int -> if a < b then (a, b) else (b, a) in
+minmax 7 3

@@ -1,0 +1,2 @@
+let r = ((2, 3), true) in
+if r.2 then r.1.1 * r.1.2 else 0

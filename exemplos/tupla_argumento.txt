@@ -1,0 +1,2 @@
+let soma_par = \p : (Int, Int) -> p.1 + p.2 in
+soma_par (3, 4) * soma_par (1, 1)

@@ -1,0 +1,2 @@
+let ops = (\x : Int -> x + 1, \x : Int -> x * x) in
+ops.2 (ops.1 4)

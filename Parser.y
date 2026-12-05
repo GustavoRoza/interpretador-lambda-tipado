@@ -32,6 +32,8 @@ import Lexer
     let     { TokLet }
     in      { TokIn }
     '='     { TokAssign }
+    ','     { TokComma }
+    proj    { TokProj $$ }
 
 %right '->' else in
 %right '||'
@@ -62,6 +64,11 @@ Atom : num                              { Num $1 }
      | false                            { Boolean False }
      | var                              { Var $1 }
      | '(' Exp ')'                      { $2 }
+     | '(' Exp ',' Exps ')'             { Tuple ($2 : $4) }
+     | Atom proj                        { Proj $1 $2 }
+
+Exps : Exp                              { [$1] }
+     | Exp ',' Exps                     { $1 : $3 }
 
 Type : AType '->' Type                  { TFun $1 $3 }
      | AType                            { $1 }
@@ -69,6 +76,10 @@ Type : AType '->' Type                  { TFun $1 $3 }
 AType : Int                             { TInt }
       | Bool                            { TBool }
       | '(' Type ')'                    { $2 }
+      | '(' Type ',' Types ')'          { TTuple ($2 : $4) }
+
+Types : Type                            { [$1] }
+      | Type ',' Types                  { $1 : $3 }
 
 {
 parseError :: [Token] -> a
