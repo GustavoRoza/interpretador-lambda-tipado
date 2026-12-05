@@ -28,6 +28,8 @@ data Token = TokNum Int
            | TokLet
            | TokIn
            | TokAssign
+           | TokComma
+           | TokProj Int
            deriving (Show, Eq)
 
 data Expr = Num Int 
@@ -44,11 +46,14 @@ data Expr = Num Int
           | Not Expr
           | Less Expr Expr
           | Let Id Expr Expr
+          | Tuple [Expr]
+          | Proj Expr Int
           deriving (Show, Eq)
 
 data Ty = TInt 
         | TBool 
         | TFun Ty Ty
+        | TTuple [Ty]
         deriving (Show, Eq)
 
 lexer :: String -> [Token]
@@ -65,6 +70,8 @@ lexer ('<':cs) = TokLess : lexer cs
 lexer ('-':'>':cs) = TokArrow : lexer cs
 lexer ('\\':cs) = TokLam : lexer cs
 lexer (':':cs) = TokColon : lexer cs
+lexer (',':cs) = TokComma : lexer cs
+lexer ('.':cs@(c:_)) | isDigit c = lexProj cs
 lexer (c:cs) | isSpace c = lexer cs
              | isDigit c = lexNum (c:cs)
              | isAlpha c = lexWord (c:cs)
@@ -73,6 +80,10 @@ lexer (c:cs) | isSpace c = lexer cs
 lexNum :: String -> [Token]
 lexNum cs = case span isDigit cs of
               (numStr, rest) -> TokNum (read numStr) : lexer rest
+
+lexProj :: String -> [Token]
+lexProj cs = case span isDigit cs of
+               (numStr, rest) -> TokProj (read numStr) : lexer rest
 
 lexWord :: String -> [Token]
 lexWord cs = case span isWordChar cs of

@@ -22,6 +22,8 @@ subst (Less e1 e2) x v = Less (subst e1 x v) (subst e2 x v)
 subst (And e1 e2) x v = And (subst e1 x v) (subst e2 x v)
 subst (Or e1 e2) x v = Or (subst e1 x v) (subst e2 x v)
 subst (Not e) x v = Not (subst e x v)
+subst (Tuple es) x v = Tuple (map (\e -> subst e x v) es)
+subst (Proj e i) x v = Proj (subst e x v) i
 subst e _ _ = e 
 
 -- Grande passo; assume programa bem tipado (typecheck antes)
@@ -61,6 +63,10 @@ eval (App e1 e2) =
     let (Lam x _ body) = eval e1
       in eval (subst body x e2)
 eval (Let x e1 e2) = eval (subst e2 x e1)
+eval (Tuple es) = Tuple (map eval es)
+eval (Proj e i) =
+    let (Tuple vs) = eval e
+      in vs !! (i - 1)
 
 step :: Expr -> Expr 
 step (Sum (Num n1) (Num n2)) = Num (n1 + n2)
@@ -113,7 +119,19 @@ step (Not e) =
 step (App (Lam x t body) arg) = subst body x arg
 step (App e1 e2) = App (step e1) e2
 step (Let x e1 e2) = subst e2 x e1
+step (Tuple es) = case span isValue es of
+                    (vs, e:rest) -> Tuple (vs ++ step e : rest)
+                    (_, [])      -> Tuple es
+step (Proj (Tuple es) i) | all isValue es = es !! (i - 1)
+step (Proj e i) = Proj (step e) i
 step e = e 
+
+isValue :: Expr -> Bool
+isValue (Num _) = True
+isValue (Boolean _) = True
+isValue (Lam _ _ _) = True
+isValue (Tuple es) = all isValue es
+isValue _ = False
 
 execute :: Expr -> [Expr]
 execute e | step e == e = [e] 

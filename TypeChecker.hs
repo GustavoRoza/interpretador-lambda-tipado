@@ -81,6 +81,18 @@ inferType ctx (Not e) = do
     if t == TBool
       then Right TBool
       else Left "Erro: Negação exige um booleano"
+inferType ctx (Tuple es) = do
+    ts <- mapM (inferType ctx) es
+    return (TTuple ts)
+inferType ctx (Proj e i) = do
+    t <- inferType ctx e
+    case t of
+      (TTuple ts) ->
+        if i >= 1 && i <= length ts
+          then Right (ts !! (i - 1))
+          else Left $ "Erro: Índice " ++ show i ++ " fora da tupla de "
+                      ++ show (length ts) ++ " elementos"
+      _ -> Left "Erro: Projeção exige uma tupla"
 
 typecheck :: Expr -> Expr 
 typecheck e = case inferType [] e of 
